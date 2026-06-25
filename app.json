@@ -1,4 +1,6 @@
 {
   "name": "HApp",
-  "displayName": "HApp Hello World"
+  "displayName": "HAppNotes",
+  "version": "1.0.0",
+  "author": "Pierre Haderer"
 }

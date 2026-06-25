@@ -1,6 +1,6 @@
-# HApp Hello World
+# HAppNotes
 
-Application mobile **React Native 0.86** déployable sur **Android** et **iOS**.
+Application mobile **React Native 0.86** — éditeur de notes **HAppNotes**, déployable sur **Android** et **iOS**.
 
 ## Prérequis
 
@@ -37,7 +37,8 @@ android/local.properties - Absent (c’est ce qui a provoqué l’erreur Gradle)
 -- API 36
 -- Choisir une image dans la liste
 -- Tester le lancement du device
-
+-- Executer pour forcer le clavier virtuel :
+     adb shell settings put secure show_ime_with_hard_keyboard 1
 - Mise a jour des variables d'environnement
 ANDROID_HOME=C:\Users\pierr\AppData\Local\Android\Sdk
 PATH=%PATH%:%ANDROID_HOME%\platform-tools:%ANDROID_HOME%\emulator:%ANDROID_HOME%\cmdline-tools\latest\bin
@@ -46,7 +47,7 @@ PATH=%PATH%:%ANDROID_HOME%\platform-tools:%ANDROID_HOME%\emulator:%ANDROID_HOME%
 
 ### Génération du template React Native
 cd "d:\projets_perso\happ"
-npx @react-native-community/cli@latest init HApp --directory "d:\projets_perso\happ\HAppHelloWorld" --pm npm --skip-git-init --package-name com.happ.helloworld --title "HApp Hello World"
+npx @react-native-community/cli@latest init HApp --directory "d:\projets_perso\happ\HAppNote" --pm npm --skip-git-init --package-name com.happ.helloworld --title "HAppNotes"
 
 ### Dans le repertoire android creer le fichier 
 local.properties : sdk.dir=C:\\Users\\pierr\\AppData\\Local\\Android\\Sdk
@@ -60,12 +61,65 @@ local.properties : sdk.dir=C:\\Users\\pierr\\AppData\\Local\\Android\\Sdk
 npm install
 npm test
 
+### Dépendances natives ajoutées (npm)
+
+Certaines fonctionnalités nécessitent des modules avec code natif (Android / iOS). Après leur installation, **reconstruire l'application** (`npm run android` ou `npm run ios`) — un simple rechargement Metro ne suffit pas.
+
+#### Déjà présentes à l'initialisation du template
+
+```sh
+npm install react-native-safe-area-context
+```
+
+Gestion des zones sûres (encoches, barre de statut).
+
+#### Sauvegarde de fichiers sur le téléphone
+
+Module natif **`DocumentStorage`** (thread I/O dédié) :
+
+- **Android** : `android/app/src/main/java/com/happ/helloworld/DocumentStorageModule.kt`
+- **iOS** : `ios/HApp/DocumentStorage.swift`
+
+Les notes sont enregistrées dans `Documents/HAppNotes/` (stockage public Android via MediaStore ; dossier Documents de l'app sur iOS, visible dans l'app Fichiers grâce à `UIFileSharingEnabled`).
+
+#### Internationalisation (langue mémorisée)
+
+```sh
+npm install @react-native-async-storage/async-storage
+```
+
+Persistance du choix de langue entre les lancements de l'app.
+
+#### Installation groupée (équivalent)
+
+```sh
+npm install react-native-safe-area-context @react-native-async-storage/async-storage
+```
+
+#### Reconstruction après ajout d'un module natif
+
+**Android** (depuis la racine du projet) :
+
+```sh
+npm run android
+```
+
+**iOS** (macOS, depuis la racine du projet) :
+
+```sh
+cd ios
+pod install
+cd ..
+npm run ios
+```
+
 ### Commande de build Android
-cd "d:\projets_perso\happ\HAppHelloWorld\android"
+cd "d:\projets_perso\happ\HAppNote\android"
 .\gradlew.bat assembleRelease
 
 ### Execution
 Dans le repertoire android
+npm install
 npm run android
 
 ### Erreur a propos de l'emulator 
@@ -77,9 +131,9 @@ C:\Users\pierr\AppData\Local\Android\Sdk\emulator\emulator.exe @Pixel_7 -no-snap
 
 
 ### Modifications initiales 
-App.tsx - Remplacement de l’écran template (NewAppScreen) par un écran Hello World centré, avec support du mode sombre
-app.json - displayName passé à "HApp Hello World"
-package.json - Nom corrigé (HAppHelloWorld), suppression de @react-native/new-app-screen, ajout de @react-native/jest-preset, ajout des scripts build:android:apk, build:android:aab, build:ios
+App.tsx — Éditeur de notes plein écran avec menu, sauvegarde et configuration.
+app.json — displayName : **HAppNotes**
+package.json — Nom npm : **HAppNotes**, scripts build Android/iOS
 
 
 
