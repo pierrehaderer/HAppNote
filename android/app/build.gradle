@@ -74,22 +74,29 @@ def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
 def appJson = new groovy.json.JsonSlurper().parseText(file("../../app.json").text)
 def appVersion = appJson.version ?: "1.0.0"
+def appVersionCode = (appJson.versionCode ?: 1) as int
 def buildDate = new Date().format("yyyy-MM-dd")
+
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
 
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.happ.helloworld"
+    namespace "com.happ.happnotes"
     buildFeatures {
         buildConfig true
     }
     defaultConfig {
-        applicationId "com.happ.helloworld"
+        applicationId "com.happ.happnotes"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        versionCode appVersionCode
         versionName appVersion
         buildConfigField "String", "BUILD_DATE", "\"${buildDate}\""
     }
@@ -100,15 +107,26 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        release {
+            if (keystorePropertiesFile.exists()) {
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            } else {
+                // Fallback debug : pratique en local, insuffisant pour le Play Store.
+                signingConfig signingConfigs.debug
+            }
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }

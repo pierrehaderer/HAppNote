@@ -1,4 +1,4 @@
-package com.happ.helloworld
+package com.happ.happnotes
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

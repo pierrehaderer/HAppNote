@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import {Labels, useTranslation} from '../i18n';
+import {useModalTextInputAutoFocus} from '../hooks/useModalTextInputAutoFocus';
 import {useFontSize} from '../theme';
 import {listDocuments} from '../storage/documentStorage';
 import {
@@ -38,10 +39,7 @@ export function RenameFileDialog({
   const [fileName, setFileName] = useState('');
   const [existingFiles, setExistingFiles] = useState<string[]>([]);
   const inputRef = useRef<TextInput>(null);
-
-  const focusInput = useCallback(() => {
-    inputRef.current?.focus();
-  }, []);
+  const focusInput = useModalTextInputAutoFocus(visible, inputRef);
 
   useEffect(() => {
     if (visible) {
@@ -74,16 +72,6 @@ export function RenameFileDialog({
       cancelled = true;
     };
   }, [visible, t]);
-
-  useEffect(() => {
-    if (!visible) {
-      return;
-    }
-
-    const delayMs = Platform.OS === 'android' ? 150 : 50;
-    const timer = setTimeout(focusInput, delayMs);
-    return () => clearTimeout(timer);
-  }, [visible, focusInput]);
 
   const isFileExisting = useMemo(
     () => isRenameTargetTaken(fileName, currentFileName, existingFiles),
@@ -127,7 +115,7 @@ export function RenameFileDialog({
             onChangeText={setFileName}
             placeholder={t(Labels.rename.fileNamePlaceholder)}
             placeholderTextColor={isDarkMode ? '#6b7280' : '#9ca3af'}
-            autoFocus
+            autoFocus={Platform.OS === 'ios'}
             showSoftInputOnFocus
             autoCorrect={false}
             autoCapitalize="none"

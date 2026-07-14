@@ -40,6 +40,7 @@ import {
 } from './src/storage/fileName';
 import {persistCurrentFileName} from './src/storage/sessionStorage';
 import {markTextAsSaved, useAutoSave} from './src/hooks/useAutoSave';
+import {useAndroidEditorKeyboard} from './src/hooks/useAndroidEditorKeyboard';
 import {useEditHistory} from './src/hooks/useEditHistory';
 import {useMeasuredDropdownWidth} from './src/hooks/useMeasuredDropdownWidth';
 import {exitApplication} from './src/utils/exitApplication';
@@ -356,6 +357,10 @@ function AppContent() {
   const [renameVisible, setRenameVisible] = useState(false);
   const hideSuccessTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const editorInputRef = useRef<TextInput>(null);
+  const handleEditorTouchStart = useAndroidEditorKeyboard(
+    editorInputRef,
+    isSessionReady && screen === 'editor',
+  );
   const textRef = useRef(text);
   const currentFileNameRef = useRef(currentFileName);
   const lastSavedTextRef = useRef('');
@@ -723,6 +728,7 @@ function AppContent() {
           ]}
           value={text}
           onChangeText={handleTextChange}
+          onTouchStart={handleEditorTouchStart}
           onFocus={() => {
             if (menuOpen) {
               closeMenu();

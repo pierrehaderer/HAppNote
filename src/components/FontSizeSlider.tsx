@@ -13,7 +13,7 @@ import {
   SELECTABLE_FONT_SIZES,
   type FontSizeOption,
 } from '../theme';
-import {snapFontSizeIndex} from '../utils/snapFontSizeIndex';
+import {snapFontSizeIndex, fontSizeIndexFromTapX} from '../utils/snapFontSizeIndex';
 
 type FontSizeSliderProps = {
   value: FontSizeOption;
@@ -34,6 +34,9 @@ export function FontSizeSlider({
   const [isDragging, setIsDragging] = useState(false);
   const thumbLeftRef = useRef(0);
   const dragStartLeftRef = useRef(0);
+  const tapXRef = useRef(0);
+
+  const TAP_THRESHOLD = 8;
 
   const optionCount = SELECTABLE_FONT_SIZES.length;
   const segmentWidth = trackWidth > 0 ? trackWidth / optionCount : 0;
@@ -62,10 +65,17 @@ export function FontSizeSlider({
   );
 
   const finishDrag = useCallback(
-    (gestureDx: number) => {
-      const finalLeft = clampThumbLeft(dragStartLeftRef.current + gestureDx);
-      const index = snapFontSizeIndex(finalLeft, segmentWidth, optionCount);
+    (gestureDx: number, tapX: number) => {
+      const isTap = Math.abs(gestureDx) < TAP_THRESHOLD;
+      const index = isTap
+        ? fontSizeIndexFromTapX(tapX, segmentWidth, optionCount)
+        : snapFontSizeIndex(
+            clampThumbLeft(dragStartLeftRef.current + gestureDx),
+            segmentWidth,
+            optionCount,
+          );
       setIsDragging(false);
+      setThumbLeft(index * segmentWidth);
       onChange(SELECTABLE_FONT_SIZES[index]);
     },
     [clampThumbLeft, onChange, optionCount, segmentWidth],
@@ -77,18 +87,19 @@ export function FontSizeSlider({
         onStartShouldSetPanResponder: () => true,
         onMoveShouldSetPanResponder: () => true,
         onPanResponderTerminationRequest: () => false,
-        onPanResponderGrant: () => {
+        onPanResponderGrant: evt => {
           dragStartLeftRef.current = thumbLeftRef.current;
+          tapXRef.current = evt.nativeEvent.locationX;
           setIsDragging(true);
         },
         onPanResponderMove: (_, gesture) => {
           setThumbLeft(clampThumbLeft(dragStartLeftRef.current + gesture.dx));
         },
         onPanResponderRelease: (_, gesture) => {
-          finishDrag(gesture.dx);
+          finishDrag(gesture.dx, tapXRef.current);
         },
         onPanResponderTerminate: (_, gesture) => {
-          finishDrag(gesture.dx);
+          finishDrag(gesture.dx, tapXRef.current);
         },
       }),
     [clampThumbLeft, finishDrag],

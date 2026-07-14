@@ -1,4 +1,4 @@
-package com.happ.helloworld
+package com.happ.happnotes
 
 import android.Manifest
 import android.content.ContentUris

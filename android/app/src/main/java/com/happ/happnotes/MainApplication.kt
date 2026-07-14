@@ -1,4 +1,4 @@
-package com.happ.helloworld
+package com.happ.happnotes
 
 import android.app.Application
 import com.facebook.react.PackageList

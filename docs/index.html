@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="HApp — Applications mobiles simples et respectueuses de votre vie privée. Découvrez HAppNotes, éditeur de notes local.">
+  <title>HApp — Applications mobiles</title>
+  <link rel="icon" href="happnotes-icon.png" type="image/png">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8fafc;
+      --bg-elevated: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --hero-start: #eff6ff;
+      --hero-end: #f8fafc;
+      --shadow: 0 10px 40px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --bg-elevated: #111827;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #1e293b;
+        --accent: #60a5fa;
+        --accent-soft: #1e3a5f;
+        --hero-start: #0f172a;
+        --hero-end: #0b1120;
+        --shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .wrap {
+      max-width: 56rem;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* ── Header ── */
+    header {
+      padding: 1.25rem 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.625rem;
+      font-weight: 800;
+      font-size: 2.125rem;
+      color: var(--text);
+      text-decoration: none;
+      margin-top: 10px;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 10px;
+      flex-shrink: 0;
+      object-fit: cover;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(160deg, var(--hero-start) 0%, var(--hero-end) 70%);
+      border-bottom: 1px solid var(--border);
+      padding: 3.5rem 0 4rem;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      line-height: 1.15;
+      margin: 0 0 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-lead {
+      font-size: 1.125rem;
+      color: var(--muted);
+      max-width: 36rem;
+      margin: 0;
+    }
+
+    /* ── Sections ── */
+    section {
+      padding: 0.5rem 0;
+    }
+
+    section + section {
+      border-top: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      margin: 0 0 0.5rem;
+      letter-spacing: -0.01em;
+    }
+
+    .section-subtitle {
+      color: var(--muted);
+      margin: 0 0 2rem;
+      max-width: 32rem;
+    }
+
+    /* ── Values ── */
+    .values {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      gap: 1rem;
+    }
+
+    .value {
+      padding: 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-elevated);
+    }
+
+    .value-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .value h3 {
+      font-size: 1rem;
+      margin: 0 0 0.35rem;
+    }
+
+    .value p {
+      font-size: 0.925rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* ── App cards ── */
+    .app-grid {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .app-card {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1.25rem;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-elevated);
+      box-shadow: var(--shadow);
+    }
+
+    @media (max-width: 520px) {
+      .app-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .app-icon {
+      width: 4.5rem;
+      height: 4.5rem;
+      border-radius: 18px;
+      flex-shrink: 0;
+      object-fit: cover;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15);
+    }
+
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.5rem 1rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .app-name {
+      font-size: 1.375rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .app-version {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .app-tagline {
+      color: var(--muted);
+      margin: 0 0 1rem;
+      font-size: 1rem;
+    }
+
+    .app-features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0 0 1.25rem;
+      padding: 0;
+      list-style: none;
+    }
+
+    .app-features li {
+      font-size: 0.8rem;
+      padding: 0.25rem 0.625rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .platforms {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .platform {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .app-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.625rem 1.125rem;
+      border-radius: 10px;
+      font-size: 0.925rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover {
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-soon {
+      opacity: 0.55;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0 3rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    footer .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    footer nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 1.5rem;
+    }
+
+    footer nav a {
+      color: var(--muted);
+    }
+
+    footer nav a:hover {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="index.html">
+      HApp
+    </a>
+  </header>
+
+  <section id="applications">
+    <div class="wrap">
+      <p class="section-subtitle">
+        Découvrez les HApp disponibles.
+      </p>
+
+      <div class="app-grid">
+        <!-- ── HAppNotes ── -->
+        <article class="app-card">
+          <img class="app-icon" src="happnotes-icon.png" width="72" height="72" alt="Icône HAppNotes">
+          <div>
+            <div class="app-header">
+              <h3 class="app-name">HAppNotes</h3>
+              <span class="app-version">v1.0.0</span>
+            </div>
+            <p class="app-tagline">
+              Bloc notes local — écrivez, enregistrez et retrouvez vos textes tout simplement.
+            </p>
+            <div class="platforms">
+              <span class="platform" title="Android">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A8.81 8.81 0 0 0 4 14.5c0 .55.08 1.08.22 1.59H19.78c.14-.51.22-1.04.22-1.59 0-1.85-.73-3.53-1.9-4.78zM7.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm9 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/>
+                </svg>
+                Android
+              </span>
+              <span class="platform" title="iOS">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+                </svg>
+                iOS
+              </span>
+            </div>
+            <div class="app-actions">
+              <!-- Remplacez # par votre lien Google Play une fois publié -->
+              <a class="btn btn-primary" href="#" title="Bientôt sur Google Play">
+                Google Play
+              </a>
+              <a class="btn btn-secondary btn-soon" href="#" title="Bientôt disponible">
+                App Store
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- ── Prochaines HApp : dupliquer le bloc app-card ci-dessus ── -->
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <p>© 2026 Pierre Haderer · HApp</p>
+      <nav aria-label="Liens utiles">
+        <a href="politique-confidentialite.html">Politique de confidentialité</a>
+        <a href="mailto:contact@haderer.fr">Contact</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

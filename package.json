@@ -8,8 +8,10 @@
     "lint": "eslint .",
     "start": "react-native start",
     "test": "jest",
+    "clean:android": "cd android && gradlew.bat clean",
     "build:android:apk": "cd android && gradlew.bat assembleRelease",
-    "build:android:aab": "cd android && gradlew.bat bundleRelease",
+    "build:android:aab": "cd android && gradlew.bat clean bundleRelease",
+    "android:generate-keystore": "keytool -genkeypair -v -storetype PKCS12 -keystore android/app/happnotes-release.keystore -alias happnotes -keyalg RSA -keysize 2048 -validity 10000",
     "build:ios": "xcodebuild -workspace ios/HApp.xcworkspace -scheme HApp -configuration Release -sdk iphoneos -archivePath ios/build/HApp.xcarchive archive"
   },
   "dependencies": {

@@ -47,7 +47,7 @@ PATH=%PATH%:%ANDROID_HOME%\platform-tools:%ANDROID_HOME%\emulator:%ANDROID_HOME%
 
 ### Génération du template React Native
 cd "d:\projets_perso\happ"
-npx @react-native-community/cli@latest init HApp --directory "d:\projets_perso\happ\HAppNote" --pm npm --skip-git-init --package-name com.happ.helloworld --title "HAppNotes"
+npx @react-native-community/cli@latest init HApp --directory "d:\projets_perso\happ\HAppNote" --pm npm --skip-git-init --package-name com.happ.happnotes --title "HAppNotes"
 
 ### Dans le repertoire android creer le fichier 
 local.properties : sdk.dir=C:\\Users\\pierr\\AppData\\Local\\Android\\Sdk
@@ -77,7 +77,7 @@ Gestion des zones sûres (encoches, barre de statut).
 
 Module natif **`DocumentStorage`** (thread I/O dédié) :
 
-- **Android** : `android/app/src/main/java/com/happ/helloworld/DocumentStorageModule.kt`
+- **Android** : `android/app/src/main/java/com/happ/happnotes/DocumentStorageModule.kt`
 - **iOS** : `ios/HApp/DocumentStorage.swift`
 
 Les notes sont enregistrées dans `Documents/HAppNotes/` (stockage public Android via MediaStore ; dossier Documents de l'app sur iOS, visible dans l'app Fichiers grâce à `UIFileSharingEnabled`).
@@ -138,9 +138,88 @@ package.json — Nom npm : **HAppNotes**, scripts build Android/iOS
 
 
 ## Produire les livrables
--- FIXME Pas encore teste ...
 
-### Android — APK (installation directe)
+### Android — Publication Google Play Store
+
+#### 1. Compte développeur Google Play
+
+1. Créez un compte sur [Google Play Console](https://play.google.com/console) (frais unique d'environ 25 $).
+2. Acceptez les conditions et complétez le profil développeur.
+
+#### 2. Keystore de signature (obligatoire)
+
+Le Play Store exige une signature release propre à votre application. **Conservez la keystore et les mots de passe en lieu sûr** : sans eux, vous ne pourrez plus publier de mises à jour.
+
+```sh
+# Génère android/app/happnotes-release.keystore (répondez aux questions interactives)
+npm run android:generate-keystore
+```
+
+Puis configurez la signature :
+
+```sh
+copy android\keystore.properties.example android\keystore.properties
+```
+
+Éditez `android/keystore.properties` avec vos mots de passe réels.
+
+#### 3. Versions de l'application
+
+Dans `app.json` :
+
+| Champ | Rôle |
+|-------|------|
+| `version` | Version affichée (ex. `1.0.0`) |
+| `versionCode` | Entier **strictement croissant** à chaque envoi sur le Play Store |
+
+À chaque nouvelle publication, incrémentez au minimum `versionCode` (ex. `1` → `2`).
+
+#### 4. Générer le bundle AAB
+
+Le Play Store n'accepte plus les APK pour les nouvelles apps ; il faut un **Android App Bundle** (`.aab`) :
+
+```sh
+npm run build:android:aab
+```
+
+> Après un changement d'`applicationId`, le script exécute `gradlew clean` automatiquement pour régénérer les fichiers autolinking (sinon `com.happ.helloworld.BuildConfig` peut rester en cache).
+
+Fichier produit :
+
+```
+android/app/build/outputs/bundle/release/app-release.aab
+```
+
+Vérifiez que `android/keystore.properties` existe avant le build ; sinon le bundle sera signé avec la keystore de debug (rejeté par Google).
+
+#### 5. Fiche Play Store (Play Console)
+
+Dans [Play Console](https://play.google.com/console) → **Créer une application** :
+
+1. **Identifiant de l'application** : `com.happ.happnotes` (défini dans `android/app/build.gradle`, **non modifiable** après création).
+2. **Fiche Play Store** : titre (HAppNotes), description courte et longue, icône 512×512, captures d'écran (téléphone obligatoire).
+3. **Classification du contenu** : questionnaire obligatoire.
+4. **Public cible** : tranche d'âge, conformité aux règles pour enfants si applicable.
+5. **Sécurité des données** : déclarez que les notes sont stockées localement sur l'appareil ; pas de collecte serveur.
+6. **Politique de confidentialité** : URL requise si vous déclarez des données ; pour une app 100 % locale, une page simple (GitHub Pages, site perso) suffit souvent.
+
+#### 6. Téléverser et publier
+
+1. **Production** (ou **Tests internes** pour un essai rapide) → **Créer une version**.
+2. Téléversez `app-release.aab`.
+3. Renseignez les notes de version.
+4. Soumettez pour examen (première revue : quelques heures à quelques jours).
+
+#### 7. Checklist avant soumission
+
+- [ ] `keystore.properties` configuré, keystore sauvegardée hors du dépôt git
+- [ ] `versionCode` incrémenté
+- [ ] `npm run build:android:aab` réussi
+- [ ] Test sur un appareil réel ou émulateur avec l'APK release (`npm run build:android:apk`)
+- [ ] Captures d'écran et descriptions prêtes
+- [ ] Classification du contenu et sécurité des données complétées
+
+### Android — APK (installation directe, hors Play Store)
 
 ```sh
 npm run build:android:apk
@@ -151,20 +230,6 @@ L'APK release est généré ici :
 ```
 android/app/build/outputs/apk/release/app-release.apk
 ```
-
-### Android — AAB (Google Play Store)
-
-```sh
-npm run build:android:aab
-```
-
-Le bundle est généré ici :
-
-```
-android/app/build/outputs/bundle/release/app-release.aab
-```
-
-> Les builds release Android utilisent pour l'instant la keystore de debug. Avant une publication en production, configurez une keystore de release dans `android/app/build.gradle`.
 
 ### iOS — Archive (App Store / TestFlight)
 
